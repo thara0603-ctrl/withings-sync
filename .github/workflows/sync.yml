@@ -1,0 +1,29 @@
+name: Withings to Garmin Sync
+
+on:
+  schedule:
+    # 毎日 日本時間の朝8時00分 と 夜21時00分 に自動実行
+    - cron: '0 23 * * *'
+    - cron: '0 12 * * *'
+  workflow_dispatch: # 手動で今すぐ実行するためのボタン
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install withings-sync
+        run: pip install withings-sync
+
+      - name: Restore session files
+        run: |
+          echo '${{ secrets.WITHINGS_USER }}' > ~/.withings_user.json
+          echo '${{ secrets.GARMIN_SESSION }}' > ~/.garmin_session.json
+
+      - name: Run withings-sync
+        run: |
+          withings-sync --garmin-username "${{ secrets.GARMIN_USERNAME }}" --garmin-password "${{ secrets.GARMIN_PASSWORD }}"
