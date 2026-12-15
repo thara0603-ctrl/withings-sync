@@ -3,8 +3,9 @@ name: Withings to Garmin Sync
 on:
   schedule:
     # 毎日 日本時間の朝8時00分 と 夜21時00分 に自動実行
+    - cron: '0 22 * * *'
     - cron: '0 23 * * *'
-    - cron: '0 12 * * *'
+    - cron: '0 3 * * *'
   workflow_dispatch: # 手動で今すぐ実行するためのボタン
 
 jobs:
