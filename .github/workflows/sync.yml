@@ -4,13 +4,10 @@ on:
   schedule:
     # 毎日 日本時間の朝9時00分 と 夜21時00分 に自動実行
     - cron: '0 22 * * *'
+    - cron: '30 22 * * *'
     - cron: '0 23 * * *'
-    - cron: '0 0 * * *'
     - cron: '0 3 * * *'
   workflow_dispatch:
-
-permissions:
-  secrets: write
 
 jobs:
   sync:
@@ -36,7 +33,7 @@ jobs:
       - name: Save updated tokens
         if: always()
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.GH_PAT }}
         run: |
           gh secret set WITHINGS_USER < ~/.withings_user.json
           gh secret set GARMIN_SESSION < ~/.garmin_session.json
