@@ -2,11 +2,15 @@ name: Withings to Garmin Sync
 
 on:
   schedule:
-    # 毎日 日本時間の朝8時00分 と 夜21時00分 に自動実行
+    # 毎日 日本時間の朝9時00分 と 夜21時00分 に自動実行
     - cron: '0 22 * * *'
     - cron: '0 23 * * *'
+    - cron: '0 0 * * *'
     - cron: '0 3 * * *'
-  workflow_dispatch: # 手動で今すぐ実行するためのボタン
+  workflow_dispatch:
+
+permissions:
+  secrets: write
 
 jobs:
   sync:
@@ -28,3 +32,11 @@ jobs:
       - name: Run withings-sync
         run: |
           withings-sync --garmin-username "${{ secrets.GARMIN_USERNAME }}" --garmin-password "${{ secrets.GARMIN_PASSWORD }}"
+
+      - name: Save updated tokens
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh secret set WITHINGS_USER < ~/.withings_user.json
+          gh secret set GARMIN_SESSION < ~/.garmin_session.json
