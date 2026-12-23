@@ -2,7 +2,7 @@ name: Withings to Garmin Sync
 
 on:
   schedule:
-    # 毎日 日本時間の朝7:00、7:30、8:00、9:00、昼12:00 に自動実行
+    # 毎日 日本時間の6:30, 7:00, 7:30, 8:00, 8:30, 9:00, 12:00 に自動実行
     - cron: '30 21 * * *'
     - cron: '0 22 * * *'
     - cron: '30 22 * * *'
@@ -38,5 +38,13 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GH_PAT }}
         run: |
-          gh secret set WITHINGS_USER --repo ${{ github.repository }} < ~/.withings_user.json
-          gh secret set GARMIN_SESSION --repo ${{ github.repository }} < ~/.garmin_session.json
+          for i in 1 2 3; do
+            gh secret set WITHINGS_USER --repo ${{ github.repository }} < ~/.withings_user.json && break
+            echo "Retrying WITHINGS_USER update ($i/3)..."
+            sleep 5
+          done
+          for i in 1 2 3; do
+            gh secret set GARMIN_SESSION --repo ${{ github.repository }} < ~/.garmin_session.json && break
+            echo "Retrying GARMIN_SESSION update ($i/3)..."
+            sleep 5
+          done
